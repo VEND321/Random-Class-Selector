@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Class Selector</title>
+    <style>
+        :root {
+            /* Color Palette */
+            --bg-color: #0f1115;
+            --card-bg: #1a1d24;
+            --text-main: #ffffff;
+            --text-muted: #8b9bb4;
+            
+            /* Role Colors */
+            --color-tracker: #ff9f43; /* Orange */
+            --color-support: #54a0ff; /* Blue */
+            --color-disrupt: #ff6b6b; /* Red */
+            --color-defence: #1dd1a1; /* Green */
+            --color-stealth: #5f27cd; /* Purple */
+            
+            --accent: #feca57;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #fff, #8b9bb4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* The "Wheel" Display */
+        .display-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        /* Decorative spinning border */
+        .spinner-ring {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 20px;
+            border: 2px dashed rgba(255,255,255,0.1);
+            z-index: 0;
+            pointer-events: none;
+            transition: transform 0.1s linear;
+        }
+
+        .spinner-ring.spinning {
+            animation: spin 0.5s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .result-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.1);
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .class-name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            min-height: 60px; /* Prevent layout shift */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transition: color 0.2s;
+        }
+
+        /* Animation classes for the text blur effect */
+        .blur-text {
+            animation: textBlur 0.1s infinite;
+            filter: blur(2px);
+            opacity: 0.8;
+        }
+
+        @keyframes textBlur {
+            0% { transform: translateY(-2px); }
+            50% { transform: translateY(2px); }
+            100% { transform: translateY(-2px); }
+        }
+
+        .winner-glow {
+            animation: pulseWinner 0.5s ease-out forwards;
+        }
+
+        @keyframes pulseWinner {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .spin-btn {
+            background: linear-gradient(135deg, var(--accent), #ff9f43);
+            border: none;
+            padding: 16px 48px;
+            border-radius: 50px;
+            color: #000;
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(254, 202, 87, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+        }
+
+        .spin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(254, 202, 87, 0.6);
+            filter: brightness(1.1);
+        }
+
+        .spin-btn:active {
+            transform: translateY(1px);
+        }
+
+        .spin-btn:disabled {
+            background: #444;
+            color: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Role Legend Grid */
+        .role-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        .legend-item {
+            background: rgba(255,255,255,0.03);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        /* Status Toast */
+        .status-msg {
+            height: 20px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .status-msg.visible {
+            opacity: 1;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            h1 { font-size: 2rem; }
+            .class-name { font-size: 1.8rem; }
+            .spin-btn { width: 100%; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Class Selector</h1>
+        <p class="subtitle">Spin the wheel to determine your loadout</p>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- Display Area -->
+        <div class="display-card" id="displayCard">
+            <div class="spinner-ring" id="spinnerRing"></div>
+            
+            <div class="result-content">
+                <div class="role-badge" id="roleBadge">Ready</div>
+                <div class="class-name" id="className">---</div>
+            </div>
+        </div>
+
+        <div class="status-msg" id="statusMsg"></div>
+
+        <div class="controls">
+            <button class="spin-btn" id="spinBtn" onclick="startSpin()">Spin Now</button>
+        </div>
+
+        <!-- Role Legend / Categories -->
+        <div class="role-legend">
+            <div class="legend-item"><span class="dot" style="background: var(--color-tracker)"></span>Tracker</div>
+            <div class="legend-item"><span class="dot" style="background: var(--color-support)"></span>Support</div>
+            <div class="legend-item"><span class="dot" style="background: var(--color-disrupt)"></span>Disrupt</div>
+            <div class="legend-item"><span class="dot" style="background: var(--color-defence)"></span>Defence</div>
+            <div class="legend-item"><span class="dot" style="background: var(--color-stealth)"></span>Stealth</div>
+        </div>
+
+    </main>
+
+    <script>
+        // Data Structure based on user request
+        const roles = {
+            tracker: { name: "Tracker", color: "var(--color-tracker)", items: ["Scout", "Clown", "Mechanic", "Airborne", "Ravager Launcher"] },
+            support: { name: "Support", color: "var(--color-support)", items: ["Medic", "Reffiter", "Kinetic Station", "Revive", "Tactical mirror"] },
+            disrupt: { name: "Disrupt", color: "var(--color-disrupt)", items: ["Trapmaster", "Rewind", "Misdirection", "Shockwave", "Trickster", "SmokeBomber", "Hacker"] }, // Removed duplicate Rewind
+            defence: { name: "Defence", color: "var(--color-defence)", items: ["Defender", "Desperado", "Spotter", "Igniter", "Toxic Overload"] },
+            stealth: { name: "Stealth", color: "var(--color-stealth)", items: ["Ninja", "Poltergeist", "Pumped", "Quick Slash", "Jet Boost", "Teleporter", "Tactical Bouncer"] }
+        };
+
+        // Flatten the data for easier random selection
+        let allClasses = [];
+        for (const [key, value] of Object.entries(roles)) {
+            value.items.forEach(item => {
+                allClasses.push({ name: item, role: value.name, color: value.color });
+            });
+        }
+
+        // DOM Elements
+        const elRoleBadge = document.getElementById('roleBadge');
+        const elClassName = document.getElementById('className');
+        const elSpinBtn = document.getElementById('spinBtn');
+        const elSpinnerRing = document.getElementById('spinnerRing');
+        const elStatusMsg = document.getElementById('statusMsg');
+
+        let isSpinning = false;
+
+        function updateDisplay(classObj, isBlur = false) {
+            elRoleBadge.textContent = classObj.role;
+            elRoleBadge.style.backgroundColor = isBlur ? 'rgba(255,255,255,0.1)' : classObj.color + '40'; // Add transparency
+            elRoleBadge.style.color = isBlur ? 'var(--text-muted)' : classObj.color;
+            elRoleBadge.style.border = isBlur ? 'none' : `1px solid ${classObj.color}`;
+            
+            elClassName.textContent = classObj.name;
+            elClassName.style.color = isBlur ? 'var(--text-main)' : classObj.color;
+            
+            if (isBlur) {
+                elClassName.classList.add('blur-text');
+                elRoleBadge.classList.add('blur-text');
+            } else {
+                elClassName.classList.remove('blur-text');
+                elRoleBadge.classList.remove('blur-text');
+            }
+        }
+
+        function startSpin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            elSpinBtn.disabled = true;
+            elStatusMsg.classList.remove('visible');
+            elSpinnerRing.classList.add('spinning');
+            
+            // Reset visual state
+            elClassName.style.color = "var(--text-main)";
+            
+            let duration = 3000; // Total spin time in ms
+            let intervalTime = 50; // Start speed
+            let elapsedTime = 0;
+            
+            // The "Spinning" Logic
+            const timer = setInterval(() => {
+                // Pick a random temp class to show
+                const randomTemp = allClasses[Math.floor(Math.random() * allClasses.length)];
+                updateDisplay(randomTemp, true); // true = apply blur effect
+                
+                elapsedTime += intervalTime;
+
+                // Slow down near the end
+                if (elapsedTime > duration * 0.7) {
+                    intervalTime += 30; // Gradually slow down
+                }
+
+                // Stop condition
+                if (elapsedTime >= duration) {
+                    clearInterval(timer);
+                    finalizeSpin();
+                }
+            }, intervalTime);
+        }
+
+        function finalizeSpin() {
+            // Select the TRUE winner
+            const winner = allClasses[Math.floor(Math.random() * allClasses.length)];
+            
+            // Update UI with winner
+            updateDisplay(winner, false);
+            
+            // Visual feedback
+            elSpinnerRing.classList.remove('spinning');
+            elClassName.classList.add('winner-glow');
+            elSpinBtn.disabled = false;
+            isSpinning = false;
+
+            // Show status message
+            elStatusMsg.textContent = `Selected: ${winner.name} (${winner.role})`;
+            elStatusMsg.classList.add('visible');
+
+            // Remove animation class after it plays so it can play again
+            setTimeout(() => {
+                elClassName.classList.remove('winner-glow');
+            }, 500);
+        }
+    </script>
+</body>
+</html>
